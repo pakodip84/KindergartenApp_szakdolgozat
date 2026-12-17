@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>PROGRAMTERVEZŐ</title>
+</head>
+<body>
+    <div class="container">
+        <!-- Fejléc legördülő menüvel -->
+        <header class="app-header">
+            <div>
+                <h1 class="main-title" style="margin-bottom: 0;">Programtervező</h1>
+            </div>
+            <div id="userInfo" style="display: flex; gap: 10px; align-items: center;">
+                <span id="userBadge" style="font-weight: 600; font-size: 0.9em; background: #e2e8f0; padding: 6px 12px; border-radius: 20px;"></span>
+
+                <div class="dropdown" id="navDropdown">
+                    <button onclick="toggleDropdown(event)" class="btn btn-sm" style="background-color: #3b82f6; color: white; width: auto; margin-top: 0;">
+                        Menü ▾
+                    </button>
+                    <div class="dropdown-content" id="dropdownMenuContent">
+                        <a href="index.html">Gyermekek</a>
+                        <a href="plans.html" style="background-color: #f8fafc; font-weight: 600;">Programok</a>
+                        <a href="users.html" id="menuUsersOption" style="display: none;">Munkatársak kezelése</a>
+                        <a href="#" onclick="logout(); return false;" style="color: #ef4444; border-top: 1px solid #f1f5f9;">Kijelentkezés</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div id="alertBox" class="alert"></div>
+
+        <!-- 1. Programok (szűrőkkel) -->
+        <div class="card" id="programsSection">
+            <h2>Programok:</h2>
+            <div id="programsContent">
+                <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                    <div class="form-group" style="min-width: 180px; margin-bottom: 0;">
+                        <label for="programGroupFilter">Csoport szűrő</label>
+                        <select id="programGroupFilter" class="form-input" onchange="filterPrograms()">
+                            <option value="ALL">Összes csoport</option>
+                            <option value="1">Süni csoport</option>
+                            <option value="2">Pillangó csoport</option>
+                            <option value="3">Maci csoport</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="min-width: 180px; margin-bottom: 0;">
+                        <label for="programStatusFilter">Státusz szűrő</label>
+                        <select id="programStatusFilter" class="form-input" onchange="filterPrograms()">
+                            <option value="ALL">Összes státusz</option>
+                            <option value="SUBMITTED">Jóváhagyásra vár (SUBMITTED)</option>
+                            <option value="APPROVED">Jóváhagyott (APPROVED)</option>
+                            <option value="REJECTED">Elutasított (REJECTED)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Név</th>
+                            <th>Időpont</th>
+                            <th>Helyszín</th>
+                            <th>Csoport(ok)</th>
+                            <th>Létrehozta</th>
+                            <th>Státusz</th>
+                            <th id="directorActionsHeader" style="display: none;">Műveletek</th>
+                        </tr>
+                    </thead>
+                    <tbody id="programsTableBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center;">Adatok betöltése...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. Egyéb program megadása -->
+        <div class="card" id="customProgramSection">
+            <h2>Egyéb program megadása:</h2>
+            <div id="customProgramContent">
+                <form id="createProgramForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="programTitle">Program neve *</label>
+                            <input type="text" id="programTitle" class="form-input" required placeholder="pld. Őszi séta a parkban">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="programDate">Dátum *</label>
+                            <input type="date" id="programDate" class="form-input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="programTime">Kezdés időpontja (opcionális)</label>
+                            <input type="time" id="programTime" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="locationType">Helyszín *</label>
+                            <select id="locationType" class="form-input" required>
+                                <option value="INTERNAL">Óvodán belül</option>
+                                <option value="EXTERNAL">Óvodán kívül</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="directorStatusGroup" style="display: none;">
+                            <label for="programStatus">Kezdő státusz (Igazgató)</label>
+                            <select id="programStatus" class="form-input">
+                                <option value="SUBMITTED">Jóváhagyásra vár (SUBMITTED)</option>
+                                <option value="APPROVED">Jóváhagyott (APPROVED)</option>
+                                <option value="REJECTED">Elutasított (REJECTED)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label>Csoport / csoportok</label>
+                            <div id="programGroupsContainer" class="group-select-box">
+                                <span style="color: #64748b; font-size: 0.9rem;">Csoportok betöltése...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn" style="width: auto;">Program létrehozása</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 3. Ajánlott programok (Évszakokra bontva) -->
+        <div class="card" id="recommendedProgramsSection">
+            <h2>Ajánlott programok:</h2>
+            <div id="recommendedProgramsContent" class="season-sections">
+                <p style="color: #64748b;">Évszakos ajánlások betöltése...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost/KindergartenApp_szakdolgozat/Backend/';
+
+        const fallbackGroups = [
+            { id: 1, name: 'Süni csoport' },
+            { id: 2, name: 'Pillangó csoport' },
+            { id: 3, name: 'Maci csoport' }
+        ];
+
+        const groupNameMap = {
+            1: 'Süni csoport',
+            2: 'Pillangó csoport',
+            3: 'Maci csoport'
+        };
+
+        const statusLabels = {
+            'SUBMITTED': 'Jóváhagyásra vár',
+            'APPROVED': 'Jóváhagyott',
+            'REJECTED': 'Elutasított',
+            'DRAFT': 'Vázlat'
+        };
+
+        const locationLabels = {
+            'INTERNAL': 'Óvodán belül',
+            'EXTERNAL': 'Óvodán kívül'
+        };
+
+        const seasonConfig = [
+            { key: 'SPRING', label: 'Tavasz' },
+            { key: 'SUMMER', label: 'Nyár' },
+            { key: 'AUTUMN', label: 'Ősz' },
+            { key: 'WINTER', label: 'Tél' }
+        ];
+
+        let currentUser = null;
+        let isDirector = false;
+        let loadedPrograms = [];
+        let recommendedBySeason = { SPRING: [], SUMMER: [], AUTUMN: [], WINTER: [] };
+
+        function checkAuth() {
+            const userJson = localStorage.getItem('currentUser');
+            if (!userJson) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            currentUser = JSON.parse(userJson);
+            isDirector = currentUser.role === 'DIRECTOR';
+
+            const roleLabels = {
+                'DIRECTOR': 'Igazgató',
+                'HEAD_TEACHER': 'Vezető Óvónő',
+                'TEACHER': 'Dadus'
+            };
+
+            const displayName = currentUser.full_name || currentUser.email;
+            document.getElementById('userBadge').textContent = `${displayName} (${roleLabels[currentUser.role] || currentUser.role})`;
+
+            if (isDirector) {
+                document.getElementById('menuUsersOption').style.display = 'block';
+                document.getElementById('directorActionsHeader').style.display = '';
+                document.getElementById('directorStatusGroup').style.display = '';
+            }
+        }
+
+        function toggleDropdown(event) {
+            event.stopPropagation();
+            document.getElementById('navDropdown').classList.toggle('active');
+        }
+
+        window.addEventListener('click', function() {
+            const dropdown = document.getElementById('navDropdown');
+            if (dropdown && dropdown.classList.contains('active')) {
+                dropdown.classList.remove('active');
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        function showAlert(message, isSuccess = true) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert ${isSuccess ? 'alert-success' : 'alert-error'}`;
+            alertBox.style.display = 'block';
+            setTimeout(() => { alertBox.style.display = 'none'; }, 4000);
+        }
+
+        function renderGroupControls(groups) {
+            const container = document.getElementById('programGroupsContainer');
+            const filterSelect = document.getElementById('programGroupFilter');
+            const currentFilterVal = filterSelect.value;
+
+            container.innerHTML = '';
+            filterSelect.innerHTML = '<option value="ALL">Összes csoport</option>';
+
+            groups.forEach(group => {
+                groupNameMap[group.id] = group.name;
+
+                const label = document.createElement('label');
+                label.className = 'group-select-label';
+                label.innerHTML = `
+                    <input type="checkbox" class="program-group-cb" value="${group.id}">
+                    <span>${group.name}</span>
+                `;
+                container.appendChild(label);
+
+                const opt = document.createElement('option');
+                opt.value = String(group.id);
+                opt.textContent = group.name;
+                filterSelect.appendChild(opt);
+            });
+
+            filterSelect.value = currentFilterVal || 'ALL';
+        }
+
+        async function loadGroups() {
+            try {
+                const response = await fetch(`${API_BASE_URL}get_groups.php`);
+                if (!response.ok) throw new Error('Group load failed');
+                const data = await response.json();
+                renderGroupControls(Array.isArray(data) && data.length > 0 ? data : fallbackGroups);
+            } catch (error) {
+                renderGroupControls(fallbackGroups);
+            }
+        }
+
+        function formatSchedule(eventDate, startTime) {
+            if (!eventDate) return '-';
+            if (!startTime) return eventDate;
+            return `${eventDate} ${startTime.slice(0, 5)}`;
+        }
+
+        function renderProgramsTable(programs) {
+            const tbody = document.getElementById('programsTableBody');
+            tbody.innerHTML = '';
+            const colSpan = isDirector ? 7 : 6;
+
+            if (!Array.isArray(programs) || programs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align: center;">Nincs a szűrésnek megfelelő vagy rögzített program.</td></tr>`;
+                return;
+            }
+
+            programs.forEach(prog => {
+                const tr = document.createElement('tr');
+                const statusKey = prog.status || 'SUBMITTED';
+                const statusText = statusLabels[statusKey] || statusKey;
+                const locText = locationLabels[prog.location_type] || prog.location_type;
+                const groupsText = prog.group_names || '<span style="color: #94a3b8;">Nincs megadva</span>';
+                const creatorText = prog.created_by_name || `Felhasználó #${prog.created_by}`;
+
+                let actionTdHtml = '';
+                if (isDirector) {
+                    const approveBtn = statusKey !== 'APPROVED'
+                        ? `<button type="button" onclick="changeProgramStatus(${prog.id}, 'APPROVED')" class="btn btn-sm" style="background-color: #16a34a; color: white; width: auto; margin-top: 0;">Jóváhagyás</button>`
+                        : '';
+                    const rejectBtn = statusKey !== 'REJECTED'
+                        ? `<button type="button" onclick="changeProgramStatus(${prog.id}, 'REJECTED')" class="btn btn-sm btn-warning" style="width: auto; margin-top: 0;">Elutasítás</button>`
+                        : '';
+                    const deleteBtn = `<button type="button" onclick="deleteProgram(${prog.id})" class="btn btn-sm btn-danger" style="width: auto; margin-top: 0;">Törlés</button>`;
+
+                    actionTdHtml = `<td><div class="action-cell">${approveBtn}${rejectBtn}${deleteBtn}</div></td>`;
+                }
+
+                tr.innerHTML = `
+                    <td><strong>${prog.title}</strong></td>
+                    <td>${formatSchedule(prog.event_date, prog.start_time)}</td>
+                    <td>${locText}</td>
+                    <td>${groupsText}</td>
+                    <td>${creatorText}</td>
+                    <td><span class="status-badge status-${statusKey}">${statusText}</span></td>
+                    ${actionTdHtml}
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterPrograms() {
+            const groupFilter = document.getElementById('programGroupFilter').value;
+            const statusFilter = document.getElementById('programStatusFilter').value;
+
+            const filtered = loadedPrograms.filter(prog => {
+                const groupIds = Array.isArray(prog.group_ids) ? prog.group_ids.map(String) : [];
+                const matchGroup = groupFilter === 'ALL' || groupIds.includes(groupFilter);
+                const matchStatus = statusFilter === 'ALL' || (prog.status || 'SUBMITTED') === statusFilter;
+                return matchGroup && matchStatus;
+            });
+
+            renderProgramsTable(filtered);
+        }
+
+        async function loadPrograms() {
+            try {
+                const response = await fetch(`${API_BASE_URL}get_programs.php`);
+                const data = await response.json();
+                if (!response.ok) {
+                    showAlert(data.message || 'Nem sikerült betölteni a programokat!', false);
+                    return;
+                }
+                loadedPrograms = Array.isArray(data) ? data : [];
+                filterPrograms();
+            } catch (error) {
+                console.error('Hiba a programok betöltésekor:', error);
+                showAlert('Hálózati hiba történt a programok betöltésekor!', false);
+            }
+        }
+
+        function renderRecommendedBySeason(groupedData) {
+            const container = document.getElementById('recommendedProgramsContent');
+            container.innerHTML = '';
+
+            seasonConfig.forEach(season => {
+                const items = Array.isArray(groupedData[season.key]) ? groupedData[season.key] : [];
+                const box = document.createElement('div');
+                box.className = 'season-box';
+
+                const heading = document.createElement('h3');
+                heading.className = 'season-title';
+                heading.textContent = season.label;
+                box.appendChild(heading);
+
+                if (items.length === 0) {
+                    const emptyMsg = document.createElement('p');
+                    emptyMsg.className = 'rec-meta';
+                    emptyMsg.textContent = 'Nincs ajánlott program ebben az évszakban.';
+                    box.appendChild(emptyMsg);
+                } else {
+                    items.forEach(item => {
+                        const locLabel = locationLabels[item.location_type] || item.location_type;
+                        const groupLabel = item.group_name || (item.recommended_group_id ? (groupNameMap[item.recommended_group_id] || '') : 'Minden csoport');
+                        const groupIdNum = item.recommended_group_id ? parseInt(item.recommended_group_id, 10) : null;
+
+                        const card = document.createElement('div');
+                        card.className = 'rec-card';
+                        card.innerHTML = `
+                            <div>
+                                <strong>${item.title}</strong>
+                                <div class="rec-meta">${locLabel}${groupLabel ? ` • ${groupLabel}` : ''}</div>
+                                ${item.description ? `<p style="font-size: 0.86rem; color: #334155; margin: 0.45rem 0 0 0;">${item.description}</p>` : ''}
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-sm rec-apply-btn" style="background-color: #3b82f6; color: white; width: auto; margin-top: 0;">
+                                    Átemelés az űrlapba
+                                </button>
+                            </div>
+                        `;
+
+                        card.querySelector('.rec-apply-btn').addEventListener('click', () => {
+                            applyRecommendedItem(item.title, item.location_type, groupIdNum);
+                        });
+
+                        box.appendChild(card);
+                    });
+                }
+
+                container.appendChild(box);
+            });
+        }
+
+        function applyRecommendedItem(title, locationType, groupId) {
+            document.getElementById('programTitle').value = title;
+            document.getElementById('locationType').value = locationType || 'INTERNAL';
+
+            document.querySelectorAll('.program-group-cb').forEach(cb => {
+                const cbId = parseInt(cb.value, 10);
+                cb.checked = groupId ? cbId === groupId : false;
+            });
+
+            document.getElementById('customProgramSection').scrollIntoView({ behavior: 'smooth' });
+            showAlert(`"${title}" átemelve az űrlapba. Add meg a dátumot és mentsd el!`, true);
+        }
+
+        async function loadRecommendedPrograms() {
+            try {
+                const response = await fetch(`${API_BASE_URL}get_recommended_programs.php`);
+                if (!response.ok) {
+                    renderRecommendedBySeason(recommendedBySeason);
+                    return;
+                }
+                const data = await response.json();
+                recommendedBySeason = {
+                    SPRING: Array.isArray(data.SPRING) ? data.SPRING : [],
+                    SUMMER: Array.isArray(data.SUMMER) ? data.SUMMER : [],
+                    AUTUMN: Array.isArray(data.AUTUMN) ? data.AUTUMN : [],
+                    WINTER: Array.isArray(data.WINTER) ? data.WINTER : []
+                };
+                renderRecommendedBySeason(recommendedBySeason);
+            } catch (error) {
+                renderRecommendedBySeason(recommendedBySeason);
+            }
+        }
+
+        async function changeProgramStatus(programId, newStatus) {
+            if (!isDirector) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}update_program.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: programId, status: newStatus })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, true);
+                    loadPrograms();
+                } else {
+                    showAlert(result.message || 'Hiba a státusz módosításakor.', false);
+                }
+            } catch (error) {
+                console.error('Státusz frissítési hiba:', error);
+                showAlert('Hálózati hiba történt a státusz frissítésekor!', false);
+            }
+        }
+
+        async function deleteProgram(programId) {
+            if (!isDirector) return;
+            if (!confirm('Biztosan törölni szeretnéd ezt a programot az adatbázisból?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}delete_program.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: programId })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, true);
+                    loadPrograms();
+                } else {
+                    showAlert(result.message || 'Hiba a program törlésekor.', false);
+                }
+            } catch (error) {
+                console.error('Törlési hiba:', error);
+                showAlert('Hálózati hiba történt a program törlésekor!', false);
+            }
+        }
+
+        document.getElementById('createProgramForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const selectedGroupIds = Array.from(document.querySelectorAll('.program-group-cb:checked'))
+                .map(cb => parseInt(cb.value, 10));
+
+            const payload = {
+                title: document.getElementById('programTitle').value.trim(),
+                event_date: document.getElementById('programDate').value,
+                start_time: document.getElementById('programTime').value || null,
+                location_type: document.getElementById('locationType').value,
+                group_ids: selectedGroupIds
+            };
+
+            if (isDirector) {
+                payload.status = document.getElementById('programStatus').value;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}create_program.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, true);
+                    document.getElementById('createProgramForm').reset();
+                    loadPrograms();
+                } else {
+                    showAlert(result.message || 'Hiba a program létrehozásakor.', false);
+                }
+            } catch (error) {
+                console.error('Létrehozási hiba:', error);
+                showAlert('Hálózati hiba történt a program létrehozásakor!', false);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadGroups();
+            loadPrograms();
+            loadRecommendedPrograms();
+        });
+    </script>
+</body>
+</html>

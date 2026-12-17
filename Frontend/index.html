@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>NYILVÁNTARTÁS</title>
+</head>
+<body>
+    <div class="container">
+        <!-- Fejléc legördülő menüvel -->
+        <header class="app-header">
+            <div>
+                <h1 class="main-title" style="margin-bottom: 0;">Nyilvántartás</h1>
+            </div>
+            <div id="userInfo" style="display: flex; gap: 10px; align-items: center;">
+                <span id="userBadge" style="font-weight: 600; font-size: 0.9em; background: #e2e8f0; padding: 6px 12px; border-radius: 20px;"></span>
+                
+                <!-- Legördülő Menü Struktúra -->
+                <div class="dropdown" id="navDropdown">
+                    <button onclick="toggleDropdown(event)" class="btn btn-sm" style="background-color: #3b82f6; color: white; width: auto; margin-top: 0;">
+                        Menü ▾
+                    </button>
+                    <div class="dropdown-content" id="dropdownMenuContent">
+                        <a href="index.html" style="background-color: #f8fafc; font-weight: 600;">Gyermekek</a>
+                        <a href="plans.html">Programok</a>
+                        <a href="users.html" id="menuUsersOption" style="display: none;">Munkatársak kezelése</a>
+                        <a href="#" onclick="logout(); return false;" style="color: #ef4444; border-top: 1px solid #f1f5f9;">Kijelentkezés</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <div id="alertBox" class="alert"></div>
+
+        <!-- Gyermek felvétele / Szerkesztése űrlap (DIRECTOR és HEAD_TEACHER számára) -->
+        <div class="card" id="childFormCard">
+            <h2 id="formTitle">Új gyermek rögzítése</h2>
+            <form id="addChildForm">
+                <!-- Rejtett mező az ID tárolásához szerkesztéskor -->
+                <input type="hidden" id="childId" value="">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="lastName">Vezetéknév *</label>
+                        <input type="text" id="lastName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="firstName">Keresztnév *</label>
+                        <input type="text" id="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="birthDate">Születési dátum *</label>
+                        <input type="date" id="birthDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="groupId">Csoport azonosító *</label>
+                        <select id="groupId" required>
+                            <option value="1">Süni csoport (101-es terem)</option>
+                            <option value="2">Pillangó csoport (102-es terem)</option>
+                            <option value="3">Maci csoport (103-as terem)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="parentName">Szülő neve</label>
+                        <input type="text" id="parentName">
+                    </div>
+                    <div class="form-group">
+                        <label for="parentPhone">Szülő telefonszáma</label>
+                        <input type="tel" id="parentPhone">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button type="submit" id="btnSubmitForm" class="btn" style="margin-top: 0;">Hozzáadás</button>
+                    <button type="button" id="btnCancelEdit" onclick="resetFormToCreate()" class="btn" style="margin-top: 0; background-color: #64748b; display: none;">Mégsem</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Gyermekek Listája & Szűrő felület -->
+        <div class="card">
+            <h2>Gyermekek listája</h2>
+
+            <!-- KERESŐ ÉS SZŰRŐ VEZÉRLŐK -->
+            <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                <div class="form-group" style="flex: 2; min-width: 200px; margin-bottom: 0;">
+                    <label for="searchInput">Keresés névre vagy szülőre:</label>
+                    <input type="text" id="searchInput" placeholder="Írj be egy nevet..." oninput="filterChildren()">
+                </div>
+                <div class="form-group" style="flex: 1; min-width: 180px; margin-bottom: 0;">
+                    <label for="filterGroupSelect">Szűrés csoportra:</label>
+                    <select id="filterGroupSelect" onchange="filterChildren()">
+                        <option value="ALL">Összes csoport</option>
+                        <option value="1">Süni csoport</option>
+                        <option value="2">Pillangó csoport</option>
+                        <option value="3">Maci csoport</option>
+                    </select>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th class="select-column" style="width: 40px; text-align: center; display: none;">
+                            <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)">
+                        </th>
+                        <th>ID</th>
+                        <th>Név</th>
+                        <th>Születési dátum</th>
+                        <th>Csoport</th>
+                        <th>Szülő neve</th>
+                        <th>Szülő telefonszáma</th>
+                    </tr>
+                </thead>
+                <tbody id="childrenTableBody">
+                    <tr>
+                        <td colspan="6" style="text-align: center;">Adatok betöltése...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Műveleti gombok a lista alján -->
+            <div id="actionButtonsContainer" style="margin-top: 15px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
+                <button id="btnSelectMode" onclick="enableSelectMode()" class="btn btn-sm" style="width: auto; background-color: #3b82f6; color: white;">
+                    Kijelölés
+                </button>
+
+                <button id="btnEditSelected" onclick="editSelectedChild()" class="btn btn-sm btn-warning" style="width: auto; display: none;">
+                    Kijelölt szerkesztése
+                </button>
+                
+                <button id="btnDeleteSelected" onclick="deleteSelectedChildren()" class="btn btn-sm btn-danger" style="width: auto; display: none;">
+                    Kijelöltek törlése
+                </button>
+
+                <button id="btnCancelMode" onclick="disableSelectMode()" class="btn btn-sm" style="width: auto; background-color: #64748b; color: white; display: none;">
+                    Mégsem
+                </button>
+            </div>
+
+            <div id="deleteAlertBox" class="alert alert-error" style="display: none; margin-top: 10px; text-align: right;"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost/KindergartenApp_szakdolgozat/Backend/';
+
+        const groupNames = {
+            1: "Süni csoport",
+            2: "Pillangó csoport",
+            3: "Maci csoport"
+        };
+
+        let isSelectModeActive = false;
+        let loadedChildrenData = []; 
+        let currentUser = null;
+
+        // AUTHENTIKÁCIÓ ÉS JOGOSULTSÁG ELLENŐRZÉSE
+        function checkAuth() {
+            const userJson = localStorage.getItem('currentUser');
+            if (!userJson) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            currentUser = JSON.parse(userJson);
+            
+            const roleLabels = {
+                'DIRECTOR': 'Igazgató',
+                'HEAD_TEACHER': 'Vezető Óvónő',
+                'TEACHER': 'Dadus'
+            };
+
+            const displayName = currentUser.full_name || currentUser.email;
+            document.getElementById('userBadge').textContent = `${displayName} (${roleLabels[currentUser.role] || currentUser.role})`;
+
+            // Ha Igazgató, megjelenítjük a Munkatársak menüpontot a legördülőben
+            if (currentUser.role === 'DIRECTOR') {
+                document.getElementById('menuUsersOption').style.display = 'block';
+            }
+
+            // TEACHER szerepkör esetén az űrlap és a műveleti gombok elrejtése
+            if (currentUser.role === 'TEACHER') {
+                document.getElementById('childFormCard').style.display = 'none';
+                document.getElementById('actionButtonsContainer').style.display = 'none';
+            }
+        }
+
+        // --- LEGÖRDÜLŐ MENÜ VEZÉRLÉS ---
+        function toggleDropdown(event) {
+            event.stopPropagation();
+            document.getElementById('navDropdown').classList.toggle('active');
+        }
+
+        // Kattintás bárhová máshová -> zárja be a menüt
+        window.addEventListener('click', function() {
+            const dropdown = document.getElementById('navDropdown');
+            if (dropdown && dropdown.classList.contains('active')) {
+                dropdown.classList.remove('active');
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        function showAlert(message, isSuccess = true) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert ${isSuccess ? 'alert-success' : 'alert-error'}`;
+            alertBox.style.display = 'block';
+
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 4000);
+        }
+
+        function showActionButtonError(message) {
+            const deleteAlert = document.getElementById('deleteAlertBox');
+            deleteAlert.textContent = message;
+            deleteAlert.style.display = 'block';
+
+            setTimeout(() => {
+                deleteAlert.style.display = 'none';
+            }, 3000);
+        }
+
+        // 1. Gyermekek betöltése (GET)
+        async function loadChildren() {
+            try {
+                const response = await fetch(`${API_BASE_URL}get_children.php`);
+                const children = await response.json();
+                loadedChildrenData = children;
+
+                filterChildren(); // Kirajzolás a szűrési paraméterek alapján
+            } catch (error) {
+                console.error('Hiba a betöltés során:', error);
+                showAlert('Nem sikerült betölteni a gyermekek listáját!', false);
+            }
+        }
+
+        // ÉLŐ KERESÉS ÉS CSOPORT SZŰRÉS LOGIKA
+        function filterChildren() {
+            const searchText = document.getElementById('searchInput').value.toLowerCase().trim();
+            const selectedGroup = document.getElementById('filterGroupSelect').value;
+
+            const filtered = loadedChildrenData.filter(child => {
+                const fullName = `${child.last_name} ${child.first_name}`.toLowerCase();
+                const parentName = (child.parent_name || '').toLowerCase();
+                
+                const matchesSearch = fullName.includes(searchText) || parentName.includes(searchText);
+                const matchesGroup = (selectedGroup === 'ALL') || (child.group_id.toString() === selectedGroup);
+
+                return matchesSearch && matchesGroup;
+            });
+
+            renderTable(filtered);
+        }
+
+        function renderTable(children) {
+            const tbody = document.getElementById('childrenTableBody');
+            tbody.innerHTML = '';
+
+            const colCount = isSelectModeActive ? 7 : 6;
+
+            if (children.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;">Nincs a szűrésnek megfelelő gyermek.</td></tr>`;
+                return;
+            }
+
+            children.forEach(child => {
+                const tr = document.createElement('tr');
+                const groupDisplayName = groupNames[child.group_id] || `Csoport #${child.group_id}`;
+                const displayStyle = isSelectModeActive ? '' : 'display: none;';
+
+                tr.innerHTML = `
+                    <td class="select-column" style="text-align: center; ${displayStyle}">
+                        <input type="checkbox" class="child-checkbox" value="${child.id}">
+                    </td>
+                    <td>${child.id}</td>
+                    <td><strong>${child.last_name} ${child.first_name}</strong></td>
+                    <td>${child.birth_date}</td>
+                    <td>${groupDisplayName}</td>
+                    <td>${child.parent_name || '-'}</td>
+                    <td>${child.parent_phone || '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 2. Kijelölési mód bekapcsolása
+        function enableSelectMode() {
+            isSelectModeActive = true;
+
+            document.getElementById('btnSelectMode').style.display = 'none';
+            document.getElementById('btnEditSelected').style.display = 'inline-block';
+            
+            // A törlés gomb csak a DIRECTOR számára látható
+            if (currentUser.role === 'DIRECTOR') {
+                document.getElementById('btnDeleteSelected').style.display = 'inline-block';
+            }
+
+            document.getElementById('btnCancelMode').style.display = 'inline-block';
+
+            const selectColumns = document.querySelectorAll('.select-column');
+            selectColumns.forEach(col => col.style.display = '');
+        }
+
+        // 3. Kijelölési mód kikapcsolása
+        function disableSelectMode() {
+            isSelectModeActive = false;
+
+            const selectAllCb = document.getElementById('selectAllCheckbox');
+            if (selectAllCb) selectAllCb.checked = false;
+
+            const checkboxes = document.querySelectorAll('.child-checkbox');
+            checkboxes.forEach(cb => cb.checked = false);
+
+            document.getElementById('btnSelectMode').style.display = 'inline-block';
+            document.getElementById('btnEditSelected').style.display = 'none';
+            document.getElementById('btnDeleteSelected').style.display = 'none';
+            document.getElementById('btnCancelMode').style.display = 'none';
+
+            document.getElementById('deleteAlertBox').style.display = 'none';
+
+            const selectColumns = document.querySelectorAll('.select-column');
+            selectColumns.forEach(col => col.style.display = 'none');
+        }
+
+        function toggleSelectAll(masterCheckbox) {
+            const checkboxes = document.querySelectorAll('.child-checkbox');
+            checkboxes.forEach(cb => cb.checked = masterCheckbox.checked);
+        }
+
+        // 4. Kijelölt gyermek szerkesztése
+        function editSelectedChild() {
+            const selectedCheckboxes = document.querySelectorAll('.child-checkbox:checked');
+            
+            if (selectedCheckboxes.length === 0) {
+                showActionButtonError("Hiba! Nincs kijelölt elem.");
+                return;
+            }
+
+            if (selectedCheckboxes.length > 1) {
+                showActionButtonError("Egyszerre csak 1 elem szerkeszthető.");
+                return;
+            }
+
+            const selectedId = parseInt(selectedCheckboxes[0].value);
+            const childToEdit = loadedChildrenData.find(c => parseInt(c.id) === selectedId);
+
+            if (childToEdit) {
+                document.getElementById('childId').value = childToEdit.id;
+                document.getElementById('lastName').value = childToEdit.last_name;
+                document.getElementById('firstName').value = childToEdit.first_name;
+                document.getElementById('birthDate').value = childToEdit.birth_date;
+                document.getElementById('groupId').value = childToEdit.group_id;
+                document.getElementById('parentName').value = childToEdit.parent_name || '';
+                document.getElementById('parentPhone').value = childToEdit.parent_phone || '';
+
+                document.getElementById('formTitle').textContent = `Gyermek adatainak módosítása (ID: ${childToEdit.id})`;
+                document.getElementById('btnSubmitForm').textContent = "Módosítás mentése";
+                document.getElementById('btnCancelEdit').style.display = 'inline-block';
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                disableSelectMode();
+            }
+        }
+
+        function resetFormToCreate() {
+            document.getElementById('addChildForm').reset();
+            document.getElementById('childId').value = '';
+            document.getElementById('formTitle').textContent = "Új gyermek rögzítése";
+            document.getElementById('btnSubmitForm').textContent = "Hozzáadás";
+            document.getElementById('btnCancelEdit').style.display = 'none';
+        }
+
+        // 5. Kijelölt gyermekek törlése (POST delete_children.php)
+        async function deleteSelectedChildren() {
+            if (currentUser.role !== 'DIRECTOR') {
+                showActionButtonError("Hiba! Csak az igazgató (DIRECTOR) törölhet elemeket.");
+                return;
+            }
+
+            const selectedCheckboxes = document.querySelectorAll('.child-checkbox:checked');
+            const selectedIds = Array.from(selectedCheckboxes).map(cb => parseInt(cb.value));
+
+            if (selectedIds.length === 0) {
+                showActionButtonError("Hiba! Nincs kijelölt elem.");
+                return;
+            }
+
+            if (!confirm(`Biztosan törölni szeretnéd a kijelölt ${selectedIds.length} gyermeket?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}delete_children.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ids: selectedIds })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, true);
+                    disableSelectMode();
+                    loadChildren();
+                } else {
+                    showAlert(`Hiba: ${result.message}`, false);
+                }
+            } catch (error) {
+                console.error('Hiba a törlés során:', error);
+                showAlert('Hálózati hiba történt a törlés során!', false);
+            }
+        }
+
+        // 6. Űrlap elküldése (Új mentése VAGY Meglévő frissítése)
+        document.getElementById('addChildForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const childId = document.getElementById('childId').value;
+            const isUpdate = childId !== '';
+
+            const formData = {
+                last_name: document.getElementById('lastName').value.trim(),
+                first_name: document.getElementById('firstName').value.trim(),
+                birth_date: document.getElementById('birthDate').value,
+                group_id: parseInt(document.getElementById('groupId').value),
+                parent_name: document.getElementById('parentName').value.trim(),
+                parent_phone: document.getElementById('parentPhone').value.trim()
+            };
+
+            if (isUpdate) {
+                formData.id = parseInt(childId);
+            }
+
+            const targetEndpoint = isUpdate ? 'update_children.php' : 'add_children.php';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}${targetEndpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, true);
+                    resetFormToCreate();
+                    loadChildren();
+                } else {
+                    showAlert(`Hiba: ${result.message}`, false);
+                }
+            } catch (error) {
+                console.error('Hiba a mentés során:', error);
+                showAlert('Hálózati hiba történt a művelet során!', false);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadChildren();
+        });
+    </script>
+</body>
+</html>

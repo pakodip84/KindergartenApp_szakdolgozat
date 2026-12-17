@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>FELHASZNÁLÓKEZELÉS</title>
+</head>
+<body>
+    <div class="container">
+        <!-- Egységes Fejléc -->
+        <header class="app-header">
+            <div>
+                <h1 style="font-size: 1.5rem; font-weight: 700; color: #1e293b; margin: 0;">Munkatársak</h1>
+            </div>
+            <div class="user-info-section">
+                <div style="text-align: right;">
+                    <div id="userNameDisplay" style="font-weight: 600; font-size: 0.95rem; color: #1e293b;">-</div>
+                    <div id="userRoleBadge" style="font-size: 0.8rem; color: #64748b;">Igazgató</div>
+                </div>
+                
+                <!-- Legördülő Menü -->
+                <div class="dropdown" id="navDropdown">
+                    <button onclick="toggleDropdown(event)" class="btn btn-sm" style="background-color: #3b82f6; color: white; width: auto; margin-top: 0;">
+                        Menü ▾
+                    </button>
+                    <div class="dropdown-content" id="dropdownMenuContent">
+                        <a href="index.html">Gyermekek</a>
+                        <a href="plans.html">Programok</a>
+                        <a href="users.html" style="background-color: #f8fafc; font-weight: 600;">Munkatársak kezelése</a>
+                        <a href="#" onclick="logout(); return false;" style="color: #ef4444; border-top: 1px solid #f1f5f9;">Kijelentkezés</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div id="alertBox" class="alert"></div>
+
+        <!-- Új felhasználó rögzítése űrlap -->
+        <div class="card">
+            <h2>Új felhasználó rögzítése</h2>
+            <form id="addUserForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="fullName">Teljes név *</label>
+                        <input type="text" id="fullName" class="form-input" required placeholder="pld. Kovács Mária">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">E-mail cím *</label>
+                        <input type="email" id="email" class="form-input" required placeholder="pld. ovono3@ovoda.hu">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Kezdő jelszó *</label>
+                        <input type="password" id="password" class="form-input" required placeholder="••••••••">
+                    </div>
+                    <div class="form-group">
+                        <label for="role">Szerepkör *</label>
+                        <select id="role" class="form-input" required>
+                            <option value="TEACHER">Óvónő (TEACHER)</option>
+                            <option value="HEAD_TEACHER">Vezető Óvónő (HEAD_TEACHER)</option>
+                            <option value="DIRECTOR">Igazgató (DIRECTOR)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="userGroup">Hozzárendelt csoport (Opcionális)</label>
+                        <select id="userGroup" class="form-input">
+                            <option value="">Nincs csoport hozzárendelve</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn" style="width: auto;">Felhasználó rögzítése</button>
+            </form>
+        </div>
+
+        <!-- Munkatársak listája és logikai törlés -->
+        <div class="card">
+            <h2>Munkatársak listája</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th class="select-column" style="width: 40px; text-align: center; display: none;">
+                            <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)">
+                        </th>
+                        <th>ID</th>
+                        <th>Teljes név</th>
+                        <th>E-mail cím</th>
+                        <th>Szerepkör</th>
+                        <th>Hozzárendelt csoport(ok)</th>
+                        <th>Regisztráció ideje</th>
+                        <th>Művelet</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <tr>
+                        <td colspan="8" style="text-align: center;">Adatok betöltése...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div id="actionButtonsContainer" style="margin-top: 15px; display: flex; gap: 10px; justify-content: flex-end;">
+                <button id="btnSelectMode" onclick="enableSelectMode()" class="btn btn-sm" style="background-color: #3b82f6; color: white;">
+                    Kijelölés
+                </button>
+                <button id="btnDeleteSelected" onclick="deleteSelectedUsers()" class="btn btn-sm btn-danger" style="display: none;">
+                    Kijelöltek inaktiválása
+                </button>
+                <button id="btnCancelMode" onclick="disableSelectMode()" class="btn btn-sm" style="background-color: #64748b; color: white; display: none;">
+                    Mégsem
+                </button>
+            </div>
+            <div id="deleteAlertBox" class="alert alert-error" style="display: none; margin-top: 10px; text-align: right;"></div>
+        </div>
+    </div>
+
+    <!-- Csoport-hozzárendelés módosító ablak -->
+    <div id="groupModal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3 style="margin-top: 0; color: #1e293b;">Csoportok módosítása</h3>
+            <p id="groupModalUserInfo" style="margin: 0.25rem 0 0 0; color: #64748b; font-size: 0.9rem;"></p>
+            <input type="hidden" id="editGroupUserId" value="">
+
+            <div id="groupCheckboxList" class="group-checkbox-list"></div>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" onclick="closeGroupModal()" class="btn btn-sm" style="background-color: #64748b; color: white; width: auto; margin-top: 0;">Mégsem</button>
+                <button type="button" onclick="saveUserGroups()" class="btn btn-sm" style="background-color: #3b82f6; color: white; width: auto; margin-top: 0;">Mentés</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost/KindergartenApp_szakdolgozat/Backend/';
+        let isSelectModeActive = false;
+        let loadedUsersData = [];
+        let allGroupsList = [];
+
+        function checkAuth() {
+            const userJson = localStorage.getItem('currentUser');
+            if (!userJson) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const currentUser = JSON.parse(userJson);
+            if (currentUser.role !== 'DIRECTOR') {
+                alert('Hozzáférés megtagadva! Ezt az oldalt csak az igazgató érheti el.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('userNameDisplay').textContent = currentUser.full_name;
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        function toggleDropdown(event) {
+            event.stopPropagation();
+            document.getElementById('navDropdown').classList.toggle('active');
+        }
+
+        window.addEventListener('click', function() {
+            const dropdown = document.getElementById('navDropdown');
+            if (dropdown && dropdown.classList.contains('active')) {
+                dropdown.classList.remove('active');
+            }
+        });
+
+        function showAlert(message, isSuccess = true) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert ${isSuccess ? 'alert-success' : 'alert-error'}`;
+            alertBox.style.display = 'block';
+            setTimeout(() => { alertBox.style.display = 'none'; }, 4000);
+        }
+
+        function showActionError(message) {
+            const deleteAlert = document.getElementById('deleteAlertBox');
+            deleteAlert.textContent = message;
+            deleteAlert.style.display = 'block';
+            setTimeout(() => { deleteAlert.style.display = 'none'; }, 3000);
+        }
+
+        async function loadGroupsDropdown() {
+            try {
+                const response = await fetch(`${API_BASE_URL}get_groups.php`);
+                const groups = await response.json();
+                allGroupsList = Array.isArray(groups) ? groups : [];
+                const select = document.getElementById('userGroup');
+
+                allGroupsList.forEach(g => {
+                    const option = document.createElement('option');
+                    option.value = g.id;
+                    option.textContent = `${g.name} (${g.room_number || 'Terem nincs megadva'})`;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Nem sikerült betölteni a csoportokat a legördülőbe:', error);
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_BASE_URL}get_users.php`);
+                loadedUsersData = await response.json();
+                renderUsersTable(loadedUsersData);
+            } catch (error) {
+                showAlert('Nem sikerült betölteni a felhasználók listáját!', false);
+            }
+        }
+
+        const roleLabels = { 'DIRECTOR': 'Igazgató', 'HEAD_TEACHER': 'Vezető Óvónő', 'TEACHER': 'Óvónő' };
+
+        function renderUsersTable(users) {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+            const colCount = isSelectModeActive ? 8 : 7;
+
+            if (users.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;">Nincs rögzített felhasználó.</td></tr>`;
+                return;
+            }
+
+            users.forEach(user => {
+                const tr = document.createElement('tr');
+                const displayStyle = isSelectModeActive ? '' : 'display: none;';
+                const roleBadge = roleLabels[user.role] || user.role;
+                const groupsDisplay = user.assigned_groups ? user.assigned_groups : '<span style="color: #94a3b8;">Nincs csoport</span>';
+
+                tr.innerHTML = `
+                    <td class="select-column" style="text-align: center; ${displayStyle}">
+                        <input type="checkbox" class="user-checkbox" value="${user.id}">
+                    </td>
+                    <td>${user.id}</td>
+                    <td><strong>${user.full_name}</strong></td>
+                    <td>${user.email}</td>
+                    <td>${roleBadge}</td>
+                    <td>${groupsDisplay}</td>
+                    <td>${user.created_at || '-'}</td>
+                    <td>
+                        <button type="button" onclick="openGroupModal(${user.id})" class="btn btn-sm" style="background-color: #e2e8f0; color: #1e293b; width: auto; margin-top: 0;">
+                            Csoportok
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openGroupModal(userId) {
+            const user = loadedUsersData.find(u => parseInt(u.id, 10) === parseInt(userId, 10));
+            if (!user) return;
+
+            document.getElementById('editGroupUserId').value = user.id;
+            document.getElementById('groupModalUserInfo').textContent = `${user.full_name} (${roleLabels[user.role] || user.role})`;
+
+            const assignedIds = Array.isArray(user.group_ids) ? user.group_ids.map(id => parseInt(id, 10)) : [];
+            const listContainer = document.getElementById('groupCheckboxList');
+            listContainer.innerHTML = '';
+
+            allGroupsList.forEach(group => {
+                const gid = parseInt(group.id, 10);
+                const checkedAttr = assignedIds.includes(gid) ? 'checked' : '';
+                const labelEl = document.createElement('label');
+                labelEl.className = 'group-checkbox-item';
+                labelEl.innerHTML = `
+                    <input type="checkbox" class="modal-group-checkbox" value="${gid}" ${checkedAttr}>
+                    <span><strong>${group.name}</strong> <small style="color: #64748b;">(${group.room_number || '-'})</small></span>
+                `;
+                listContainer.appendChild(labelEl);
+            });
+
+            document.getElementById('groupModal').classList.add('active');
+        }
+
+        function closeGroupModal() {
+            document.getElementById('groupModal').classList.remove('active');
+            document.getElementById('editGroupUserId').value = '';
+        }
+
+        async function saveUserGroups() {
+            const userId = parseInt(document.getElementById('editGroupUserId').value, 10);
+            const checkedBoxes = document.querySelectorAll('.modal-group-checkbox:checked');
+            const selectedGroupIds = Array.from(checkedBoxes).map(cb => parseInt(cb.value, 10));
+
+            try {
+                const response = await fetch(`${API_BASE_URL}update_user_group.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        group_ids: selectedGroupIds
+                    })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, true);
+                    closeGroupModal();
+                    loadUsers();
+                } else {
+                    showAlert(`Hiba: ${result.message}`, false);
+                }
+            } catch (error) {
+                showAlert('Hálózati hiba történt a csoportok mentése során!', false);
+            }
+        }
+
+        function enableSelectMode() {
+            isSelectModeActive = true;
+            document.getElementById('btnSelectMode').style.display = 'none';
+            document.getElementById('btnDeleteSelected').style.display = 'inline-block';
+            document.getElementById('btnCancelMode').style.display = 'inline-block';
+            document.querySelectorAll('.select-column').forEach(col => col.style.display = '');
+        }
+
+        function disableSelectMode() {
+            isSelectModeActive = false;
+            document.getElementById('selectAllCheckbox').checked = false;
+            document.querySelectorAll('.user-checkbox').forEach(cb => cb.checked = false);
+            document.getElementById('btnSelectMode').style.display = 'inline-block';
+            document.getElementById('btnDeleteSelected').style.display = 'none';
+            document.getElementById('btnCancelMode').style.display = 'none';
+            document.getElementById('deleteAlertBox').style.display = 'none';
+            document.querySelectorAll('.select-column').forEach(col => col.style.display = 'none');
+        }
+
+        function toggleSelectAll(master) {
+            document.querySelectorAll('.user-checkbox').forEach(cb => cb.checked = master.checked);
+        }
+
+        async function deleteSelectedUsers() {
+            const checkedBoxes = document.querySelectorAll('.user-checkbox:checked');
+            const selectedIds = Array.from(checkedBoxes).map(cb => parseInt(cb.value));
+
+            if (selectedIds.length === 0) {
+                showActionError("Nincs kijelölt felhasználó az inaktiváláshoz.");
+                return;
+            }
+
+            if (!confirm(`Biztosan inaktiválni szeretnéd a kijelölt ${selectedIds.length} felhasználót?`)) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}delete_user.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ids: selectedIds })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, true);
+                    disableSelectMode();
+                    loadUsers();
+                } else {
+                    showAlert(`Hiba: ${result.message}`, false);
+                }
+            } catch (error) {
+                showAlert('Hálózati hiba történt az inaktiválás során!', false);
+            }
+        }
+
+        document.getElementById('addUserForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const groupVal = document.getElementById('userGroup').value;
+
+            const formData = {
+                full_name: document.getElementById('fullName').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                password: document.getElementById('password').value.trim(),
+                role: document.getElementById('role').value,
+                group_id: groupVal ? parseInt(groupVal) : null
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}add_user.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, true);
+                    document.getElementById('addUserForm').reset();
+                    loadUsers();
+                } else {
+                    showAlert(`Hiba: ${result.message}`, false);
+                }
+            } catch (error) {
+                showAlert('Hálózati hiba történt a mentés során!', false);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadGroupsDropdown();
+            loadUsers();
+        });
+    </script>
+</body>
+</html>

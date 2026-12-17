@@ -1,0 +1,453 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;  
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    min-height: 100dvh;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    padding: 1.5rem;
+}
+
+body.login-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: url('Images/pencil_stock.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed; 
+    min-height: 100vh;
+    margin: 0;    
+}  
+
+.login-card {
+    max-width: 28rem;
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 1rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    padding: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.header h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.header p {
+  font-size: 0.875rem;
+  color: #64748b;
+  margin-top: 0.25rem;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 0.35rem;
+}
+
+.form-input,
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #cbd5e1;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  outline: none;
+  background-color: #ffffff;
+}
+
+.form-input:focus,
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+/* --- NYILVÁNTARTÓ STÍLUSOK --- */
+
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.main-title {
+  text-align: center;
+  color: #1e293b;
+  margin-bottom: 2rem;
+  font-size: 1.875rem;
+}
+
+.card {
+    background: #ffffff;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+    border: 1px solid #e2e8f0;
+}
+
+.card h2 {
+    margin-top: 0;
+    color: #334155;
+    border-bottom: 2px solid #f1f5f9;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.25rem;
+    font-size: 1.25rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+/* --- HIÁNYZÓ GOMBOK STÍLUSA --- */
+
+.btn {
+    background-color: #10b981;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1rem;
+    width: 100%;
+    margin-top: 1rem;
+    transition: background-color 0.2s ease;
+}
+
+.btn:hover {
+    background-color: #059669;
+}
+
+.btn-sm {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+    width: auto;
+    margin-top: 0;
+    border-radius: 0.375rem;
+}
+
+.btn-danger {
+    background-color: #ef4444;
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #dc2626;
+}
+
+.btn-warning {
+    background-color: #f59e0b;
+    color: white;
+}
+
+.btn-warning:hover {
+    background-color: #d97706;
+}
+
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+th, td {
+    text-align: left;
+    padding: 0.875rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background-color: #1e293b;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+tr:hover {
+    background-color: #f8fafc;
+}
+
+/* Értesítések */
+.alert {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1.5rem;
+    display: none;
+    font-weight: 500;
+}
+
+.alert-success {
+    background-color: #d1fae5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.alert-error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+/*FEJLÉC ÉS LEGÖRDÜLŐ MENÜ*/
+
+.app-header {
+    background: #ffffff;
+    padding: 1.25rem 1.5rem;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.user-info-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/*Dropdown menü*/
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    margin-top: 8px;
+    background-color: #ffffff;
+    min-width: 180px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    border-radius: 0.5rem;
+    border: 1px solid #e2e8f0;
+    z-index: 100;
+    overflow: hidden;
+}
+
+.dropdown-content a {
+    color: #1e293b;
+    padding: 10px 16px;
+    text-decoration: none;
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.dropdown-content a:hover {
+    background-color: #f1f5f9;
+}
+
+.dropdown.active .dropdown-content {
+    display: block;
+}
+
+/* --- FEJLÉC ÉS NAVIGÁCIÓS GOMBOK --- */
+
+.app-header {
+    background: #ffffff;
+    padding: 1.25rem 1.5rem;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.user-info-section {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(3px);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+    
+.modal-backdrop.active {
+    display: flex;
+}
+
+.modal-card {
+    background: #ffffff;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    border: 1px solid #e2e8f0;
+}
+    
+.group-checkbox-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 1rem 0 1.25rem 0;
+}
+        
+.group-checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+/* Programtervező modul (plans.html) kiegészítő stílusok */
+/* 2x2-es rács az évszakokra bontott ajánlott programoknak */
+.season-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(280px, 1fr));
+    gap: 1.15rem;
+    margin-top: 0.5rem;
+}
+
+@media (max-width: 720px) {
+    .season-sections {
+        grid-template-columns: 1fr;
+    }
+}
+
+.season-box {
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 0.95rem;
+    padding: 1.05rem 1.15rem;
+    background: rgba(255, 255, 255, 0.52);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.season-title {
+    margin: 0 0 0.8rem 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0f172a;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.season-title::before {
+    content: "";
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+/* Évszakos finom glassmorphism árnyalatok (a :nth-child(1..4) a Tavasz, Nyár, Ősz, Tél sorrendhez illeszkedik) */
+.season-box:nth-child(1) {
+    background: linear-gradient(145deg, rgba(220, 252, 231, 0.58), rgba(255, 255, 255, 0.42));
+    border-color: rgba(34, 197, 94, 0.28);
+}
+.season-box:nth-child(1) .season-title::before {
+    background-color: #16a34a;
+}
+
+.season-box:nth-child(2) {
+    background: linear-gradient(145deg, rgba(254, 249, 195, 0.62), rgba(255, 255, 255, 0.42));
+    border-color: rgba(234, 179, 8, 0.30);
+}
+.season-box:nth-child(2) .season-title::before {
+    background-color: #ca8a04;
+}
+
+.season-box:nth-child(3) {
+    background: linear-gradient(145deg, rgba(255, 237, 213, 0.62), rgba(255, 255, 255, 0.42));
+    border-color: rgba(234, 88, 12, 0.28);
+}
+.season-box:nth-child(3) .season-title::before {
+    background-color: #ea580c;
+}
+
+.season-box:nth-child(4) {
+    background: linear-gradient(145deg, rgba(224, 242, 254, 0.62), rgba(255, 255, 255, 0.42));
+    border-color: rgba(2, 132, 199, 0.28);
+}
+.season-box:nth-child(4) .season-title::before {
+    background-color: #0284c7;
+}
+
+.rec-card {
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 0.75rem;
+    padding: 0.85rem 0.95rem;
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.75rem;
+}
+
+.rec-card:last-child {
+    margin-bottom: 0;
+}
+
+.rec-meta {
+    font-size: 0.82rem;
+    color: #475569;
+    margin-top: 0.25rem;
+}
